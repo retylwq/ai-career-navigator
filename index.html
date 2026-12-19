@@ -3,144 +3,493 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Career Navigator — Оценка профессий и профориентация в эпоху ИИ</title>
+    <title>AI Career Navigator — Профориентация и анализ профессий в эпоху ИИ</title>
     <style>
         :root {
-            --primary: #2563eb;
-            --primary-dark: #1d4ed8;
-            --bg: #f8fafc;
-            --card: #ffffff;
-            --text: #0f172a;
-            --muted: #64748b;
-            --border: #e2e8f0;
-            --green: #16a34a;
-            --yellow: #ca8a04;
-            --red: #dc2626;
+            --bg-dark: #090d16;
+            --bg-card: rgba(17, 24, 39, 0.72);
+            --bg-card-solid: #111827;
+            --border-glass: rgba(255, 255, 255, 0.12);
+            --primary: #6366f1;
+            --accent: #06b6d4;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --green: #10b981;
+            --yellow: #f59e0b;
+            --red: #ef4444;
         }
-        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
-        body { background-color: var(--bg); color: var(--text); line-height: 1.6; }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            line-height: 1.6;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        .bg-glow {
+            position: fixed;
+            width: 520px;
+            height: 520px;
+            border-radius: 50%;
+            filter: blur(130px);
+            z-index: -1;
+            opacity: 0.35;
+            pointer-events: none;
+        }
+        .glow-1 { top: -120px; left: -100px; background: #6366f1; }
+        .glow-2 { bottom: -150px; right: -100px; background: #06b6d4; }
+        .glow-3 { top: 45%; left: 50%; transform: translate(-50%, -50%); background: #8b5cf6; opacity: 0.18; }
+
+        .bg-grid {
+            position: fixed;
+            inset: 0;
+            background-image: linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                              linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            z-index: -2;
+            pointer-events: none;
+        }
+
         header {
-            background: linear-gradient(135deg, #1e3a8a, #2563eb);
-            color: white;
-            padding: 40px 20px;
             text-align: center;
+            padding: 56px 20px 36px;
+            max-width: 920px;
+            margin: 0 auto;
         }
-        header h1 { font-size: 2rem; margin-bottom: 10px; }
-        header p { max-width: 700px; margin: 0 auto; opacity: 0.9; font-size: 1.05rem; }
-        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
-        .tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+
+        .badge-top {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 999px;
+            background: rgba(99, 102, 241, 0.16);
+            border: 1px solid rgba(99, 102, 241, 0.4);
+            color: #a5b4fc;
+            font-size: 0.85rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            margin-bottom: 18px;
+        }
+
+        header h1 {
+            font-size: 2.75rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #ffffff 20%, #a5b4fc 60%, #22d3ee 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 14px;
+            line-height: 1.15;
+        }
+
+        header p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 720px;
+            margin: 0 auto;
+        }
+
+        .container {
+            max-width: 960px;
+            margin: 0 auto 60px;
+            padding: 0 20px;
+        }
+
+        .guide-cards {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        @media (max-width: 760px) {
+            .guide-cards { grid-template-columns: 1fr; }
+            header h1 { font-size: 2rem; }
+        }
+
+        .guide-card {
+            background: var(--bg-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border-glass);
+            border-radius: 16px;
+            padding: 20px;
+            transition: transform 0.25s, border-color 0.25s;
+        }
+
+        .guide-card:hover {
+            transform: translateY(-4px);
+            border-color: rgba(6, 182, 212, 0.45);
+        }
+
+        .guide-icon {
+            font-size: 1.6rem;
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+
+        .guide-card h3 {
+            font-size: 1.05rem;
+            margin-bottom: 6px;
+            color: #e2e8f0;
+        }
+
+        .guide-card p {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+        }
+
+        .tabs {
+            display: flex;
+            gap: 12px;
+            background: rgba(15, 23, 42, 0.85);
+            padding: 8px;
+            border-radius: 16px;
+            border: 1px solid var(--border-glass);
+            margin-bottom: 28px;
+        }
+
         .tab-btn {
             flex: 1;
-            min-width: 220px;
-            padding: 15px 20px;
-            border: 2px solid var(--border);
-            background: var(--card);
+            padding: 14px 20px;
+            border: none;
             border-radius: 12px;
+            background: transparent;
+            color: var(--text-muted);
             font-size: 1rem;
             font-weight: 600;
+            cursor: pointer;
+            transition: all 0.25s;
+        }
+
+        .tab-btn:hover {
+            color: #ffffff;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, var(--primary), #4f46e5);
+            color: #ffffff;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .panel {
+            display: none;
+            background: var(--bg-card);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--border-glass);
+            border-radius: 22px;
+            padding: 32px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+            animation: fadeIn 0.35s ease;
+        }
+
+        .panel.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .panel h2 {
+            font-size: 1.55rem;
+            margin-bottom: 8px;
+            color: #ffffff;
+        }
+
+        .panel-sub {
+            color: var(--text-muted);
+            margin-bottom: 22px;
+            font-size: 0.98rem;
+        }
+
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-bottom: 18px;
+        }
+
+        .chip {
+            padding: 6px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.06);
+            border: 1px solid var(--border-glass);
+            color: #cbd5e1;
+            font-size: 0.85rem;
             cursor: pointer;
             transition: all 0.2s;
-            color: var(--text);
         }
-        .tab-btn.active {
-            border-color: var(--primary);
-            background: #eff6ff;
-            color: var(--primary);
+
+        .chip:hover {
+            background: rgba(6, 182, 212, 0.2);
+            border-color: var(--accent);
+            color: #ffffff;
         }
-        .section { display: none; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
-        .section.active { display: block; }
-        h2 { margin-bottom: 15px; font-size: 1.5rem; color: #1e293b; }
-        p.desc { color: var(--muted); margin-bottom: 20px; }
-        .input-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+
+        .search-row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
         select, input[type="text"] {
             flex: 1;
-            min-width: 240px;
-            padding: 12px 16px;
-            border: 1px solid var(--border);
-            border-radius: 10px;
-            font-size: 1rem;
-        }
-        button.action-btn {
-            padding: 12px 24px;
-            background: var(--primary);
-            color: white;
-            border: none;
-            border-radius: 10px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: background 0.2s;
-        }
-        button.action-btn:hover { background: var(--primary-dark); }
-        .result-box {
-            margin-top: 25px;
-            padding: 25px;
+            min-width: 230px;
+            padding: 14px 16px;
             border-radius: 12px;
-            border: 1px solid var(--border);
-            background: #f8fafc;
-            display: none;
+            border: 1px solid var(--border-glass);
+            background: rgba(15, 23, 42, 0.9);
+            color: #ffffff;
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
         }
-        .score-badge {
-            display: inline-block;
-            padding: 6px 14px;
-            border-radius: 20px;
+
+        select:focus, input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        .btn-glow {
+            padding: 14px 28px;
+            border: none;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #ffffff;
+            font-size: 1rem;
             font-weight: 700;
-            font-size: 0.95rem;
-            margin-bottom: 12px;
-        }
-        .score-high { background: #dcfce7; color: var(--green); }
-        .score-mid { background: #fef9c3; color: var(--yellow); }
-        .score-low { background: #fee2e2; color: var(--red); }
-        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0; }
-        @media (max-width: 650px) { .grid-2 { grid-template-columns: 1fr; } }
-        .info-card { background: white; padding: 15px; border-radius: 10px; border: 1px solid var(--border); }
-        .info-card h4 { margin-bottom: 8px; font-size: 1rem; }
-        .question-block { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
-        .question-block h3 { font-size: 1.1rem; margin-bottom: 12px; }
-        .option-label {
-            display: block;
-            padding: 10px 14px;
-            margin-bottom: 8px;
-            border: 1px solid var(--border);
-            border-radius: 8px;
             cursor: pointer;
-            transition: 0.15s;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 20px rgba(6, 182, 212, 0.35);
         }
-        .option-label:hover { background: #f1f5f9; }
-        .option-label input { margin-right: 10px; }
-        .rec-card {
-            background: white;
-            border-left: 4px solid var(--primary);
+
+        .btn-glow:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(6, 182, 212, 0.55);
+        }
+
+        .result-card {
+            margin-top: 28px;
+            padding: 26px;
+            border-radius: 18px;
+            background: rgba(15, 23, 42, 0.85);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .meter-wrap {
+            margin: 16px 0 22px;
+        }
+
+        .meter-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .meter-bar {
+            width: 100%;
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .meter-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 18px;
+        }
+
+        @media (max-width: 650px) {
+            .compare-grid { grid-template-columns: 1fr; }
+        }
+
+        .task-box {
             padding: 18px;
-            border-radius: 10px;
-            margin-bottom: 15px;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--border-glass);
         }
-        .rec-card h4 { color: var(--primary); font-size: 1.15rem; margin-bottom: 6px; }
-        .tags { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
-        .tag { background: #e0e7ff; color: #1e40af; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 500; }
-        footer { text-align: center; padding: 30px 20px; color: var(--muted); font-size: 0.9rem; }
+
+        .task-box h4 {
+            font-size: 0.98rem;
+            margin-bottom: 8px;
+        }
+
+        .task-box p {
+            font-size: 0.92rem;
+            color: #cbd5e1;
+        }
+
+        .conclusion-box {
+            padding: 18px;
+            border-radius: 14px;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.15), rgba(6, 182, 212, 0.15));
+            border: 1px solid rgba(99, 102, 241, 0.35);
+        }
+
+        .conclusion-box h4 {
+            color: #67e8f9;
+            margin-bottom: 6px;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .q-card {
+            padding: 20px;
+            border-radius: 16px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--border-glass);
+            margin-bottom: 18px;
+        }
+
+        .q-card h3 {
+            font-size: 1.08rem;
+            margin-bottom: 14px;
+            color: #f1f5f9;
+        }
+
+        .opt {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            margin-bottom: 8px;
+            border-radius: 10px;
+            background: rgba(15, 23, 42, 0.65);
+            border: 1px solid var(--border-glass);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.95rem;
+        }
+
+        .opt:hover {
+            border-color: var(--primary);
+            background: rgba(99, 102, 241, 0.12);
+        }
+
+        .opt input {
+            margin-right: 12px;
+            accent-color: var(--accent);
+            transform: scale(1.15);
+        }
+
+        .job-item {
+            padding: 20px;
+            border-radius: 14px;
+            background: rgba(255, 255, 255, 0.04);
+            border-left: 4px solid var(--accent);
+            margin-top: 14px;
+        }
+
+        .job-item h4 {
+            font-size: 1.12rem;
+            color: #22d3ee;
+            margin-bottom: 6px;
+        }
+
+        .skill-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .skill-tag {
+            padding: 4px 12px;
+            border-radius: 999px;
+            background: rgba(99, 102, 241, 0.22);
+            color: #c7d2fe;
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        footer {
+            text-align: center;
+            padding: 28px 20px;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            border-top: 1px solid var(--border-glass);
+        }
     </style>
 </head>
 <body>
 
+<div class="bg-grid"></div>
+<div class="bg-glow glow-1"></div>
+<div class="bg-glow glow-2"></div>
+<div class="bg-glow glow-3"></div>
+
 <header>
-    <h1>AI Career Navigator</h1>
-    <p>Интерактивная платформа для оценки востребованности профессий и профориентации старшеклассников в эпоху искусственного интеллекта</p>
+    <div class="badge-top">ПРОФОРИЕНТАЦИЯ БУДУЩЕГО • AI CAREER NAVIGATOR</div>
+    <h1>Твоя карьера в эпоху искусственного интеллекта</h1>
+    <p>Узнай, какие задачи в твоей будущей профессии заберут нейросети, а какие навыки сделают тебя незаменимым специалистом на рынке труда.</p>
 </header>
 
 <div class="container">
-    <div class="tabs">
-        <button class="tab-btn active" onclick="switchTab('analyzer', this)">1. Анализ профессии и риска ИИ</button>
-        <button class="tab-btn" onclick="switchTab('test', this)">2. Профориентационный тест</button>
+    <!-- БЛОК ПРОФОРИЕНТАЦИИ (ТЕКСТ-НАВИГАТОР) -->
+    <div class="guide-cards">
+        <div class="guide-card">
+            <span class="guide-icon">⚡</span>
+            <h3>1. ИИ меняет задачи, а не людей</h3>
+            <p>Алгоритмы забирают рутину новичков (шаблонные тексты, простой код, отчёты). Побеждают те, кто умеет ставить задачи нейросетям.</p>
+        </div>
+        <div class="guide-card">
+            <span class="guide-icon">🧠</span>
+            <h3>2. Модель «T-shaped» специалиста</h3>
+            <p>Сочетай глубокие знания в своей области (Hard skills), владение нейросетями (AI skills) и критическое мышление (Soft skills).</p>
+        </div>
+        <div class="guide-card">
+            <span class="guide-icon">🚀</span>
+            <h3>3. Старт карьеры в 9–11 классе</h3>
+            <p>Используй бесплатные нейросети уже сейчас для создания учебных проектов, исследований и цифрового портфолио.</p>
+        </div>
     </div>
 
-    <!-- СЕКЦИЯ 1: АНАЛИЗ ПРОФЕССИИ -->
-    <div id="analyzer" class="section active">
-        <h2>Оценка востребованности профессии в эпоху нейросетей</h2>
-        <p class="desc">Выберите профессию из списка или введите свою, чтобы узнать, как искусственный интеллект изменит её в ближайшие 5–10 лет.</p>
-        
-        <div class="input-group">
+    <!-- ВКЛАДКИ -->
+    <div class="tabs">
+        <button type="button" class="tab-btn active" id="btn-tab-analyzer" onclick="openTab('analyzer')">🔍 Анализ профессии с выводом</button>
+        <button type="button" class="tab-btn" id="btn-tab-test" onclick="openTab('test')">🎯 Профориентационный тест</button>
+    </div>
+
+    <!-- ПАНЕЛЬ 1: АНАЛИЗ ПРОФЕССИИ -->
+    <div id="analyzer" class="panel active">
+        <h2>Проверь выбранную профессию на устойчивость к ИИ</h2>
+        <p class="panel-sub">Нажми на популярную специальность, выбери из списка или введи свой вариант — система построит прогноз и даст рекомендации.</p>
+
+        <div class="chips">
+            <span class="chip" onclick="quickSelect('Программист / Разработчик')">💻 Программист</span>
+            <span class="chip" onclick="quickSelect('Графический или веб-дизайнер')">🎨 Дизайнер</span>
+            <span class="chip" onclick="quickSelect('Юрист')">⚖️ Юрист</span>
+            <span class="chip" onclick="quickSelect('Врач / Медицинский специалист')">🩺 Врач</span>
+            <span class="chip" onclick="quickSelect('Копирайтер / Контент-менеджер')">✍️ Копирайтер</span>
+            <span class="chip" onclick="quickSelect('Менеджер по туризму / Организатор мероприятий')">🌍 Туризм и ивенты</span>
+        </div>
+
+        <div class="search-row">
             <select id="profSelect" onchange="document.getElementById('profInput').value = this.value">
                 <option value="">-- Выберите профессию из списка --</option>
                 <option value="Программист / Разработчик">Программист / Разработчик</option>
@@ -155,38 +504,373 @@
                 <option value="Инженер / Специалист по робототехнике">Инженер / Специалист по робототехнике</option>
                 <option value="Менеджер по туризму / Организатор мероприятий">Менеджер по туризму / Организатор мероприятий</option>
             </select>
-            <input type="text" id="profInput" placeholder="Или введите название профессии...">
-            <button class="action-btn" onclick="analyzeProfession()">Анализировать</button>
+            <input type="text" id="profInput" placeholder="Введите название профессии..." onkeypress="if(event.key==='Enter') runAnalysis()">
+            <button type="button" class="btn-glow" onclick="runAnalysis()">Анализировать</button>
         </div>
 
-        <div id="analyzerResult" class="result-box"></div>
+        <div id="analyzerResult" class="result-card"></div>
     </div>
 
-    <!-- СЕКЦИЯ 2: ПРОФОРИЕНТАЦИОННЫЙ ТЕСТ -->
-    <div id="test" class="section">
-        <h2>Профориентационный тест: кем стать в эпоху ИИ?</h2>
-        <p class="desc">Ответьте на 5 вопросов, чтобы определить ваш профиль и получить подборку профессий будущего, устойчивых к автоматизации.</p>
+    <!-- ПАНЕЛЬ 2: ПРОФОРИЕНТАЦИОННЫЙ ТЕСТ -->
+    <div id="test" class="panel">
+        <h2>Профориентационный тест: твои профессии будущего</h2>
+        <p class="panel-sub">Ответь на 5 вопросов, чтобы определить свой сильный профиль и получить список востребованных профессий эпохи ИИ.</p>
 
-        <form id="careerTestForm">
-            <div class="question-block">
-                <h3>1. Какие школьные предметы даются вам легче и интереснее всего?</h3>
-                <label class="option-label"><input type="radio" name="q1" value="tech" required> Информатика, математика, физика</label>
-                <label class="option-label"><input type="radio" name="q1" value="comm"> Обществознание, история, литература, иностранные языки</label>
-                <label class="option-label"><input type="radio" name="q1" value="art"> МХК, ИЗО, музыка, технология, создание проектов</label>
-                <label class="option-label"><input type="radio" name="q1" value="bio"> Биология, химия, география, экология</label>
-            </div>
+        <div class="progress-header">
+            <span>Прогресс прохождения теста</span>
+            <span id="progressText">0 из 5 ответов</span>
+        </div>
+        <div class="meter-bar" style="margin-bottom: 24px;">
+            <div id="testProgressBar" class="meter-fill" style="background: linear-gradient(90deg, #6366f1, #06b6d4); width: 0%;"></div>
+        </div>
 
-            <div class="question-block">
-                <h3>2. Какая задача в командном школьном проекте вам нравится больше всего?</h3>
-                <label class="option-label"><input type="radio" name="q2" value="tech" required> Настроить презентацию, разобраться в программах, посчитать данные</label>
-                <label class="option-label"><input type="radio" name="q2" value="comm"> Распределить роли, договориться с людьми, выступить перед жюри</label>
-                <label class="option-label"><input type="radio" name="q2" value="art"> Придумать необычную идею, оформить дизайн и визуал</label>
-                <label class="option-label"><input type="radio" name="q2" value="bio"> Провести эксперимент, изучить природу или здоровье человека</label>
-            </div>
+        <div class="q-card">
+            <h3>1. Какие школьные предметы даются тебе легче и интереснее всего?</h3>
+            <label class="opt"><input type="radio" name="q1" value="tech" onchange="updateProgress()"> Информатика, математика, физика</label>
+            <label class="opt"><input type="radio" name="q1" value="comm" onchange="updateProgress()"> Обществознание, история, литература, иностранные языки</label>
+            <label class="opt"><input type="radio" name="q1" value="art" onchange="updateProgress()"> МХК, ИЗО, музыка, технология, создание проектов</label>
+            <label class="opt"><input type="radio" name="q1" value="bio" onchange="updateProgress()"> Биология, химия, география, экология</label>
+        </div>
 
-            <div class="question-block">
-                <h3>3. Как вы относитесь к использованию нейросетей (YandexGPT, GigaChat, ChatGPT и др.)?</h3>
-                <label class="option-label"><input type="radio" name="q3" value="tech" required> Интересно, как они устроены внутри и как их можно настроить под задачи</label>
-                <label class="option-label"><input type="radio" name="q3" value="comm"> Использую как помощника для подготовки текстов и общения</label>
-                <label class="option-label"><input type="radio" name="q3" value="art"> Пробую генерировать картинки, музыку и креативные идеи</label>
-                <label class="option-label"><input type="radio" name="q3" value="bio"> Считаю, что они полезны в науке и медицине, но не заменят живой опыт</label>
+        <div class="q-card">
+            <h3>2. Какая роль в командном школьном проекте нравится тебе больше всего?</h3>
+            <label class="opt"><input type="radio" name="q2" value="tech" onchange="updateProgress()"> Настроить презентацию, разобраться в программах, посчитать данные</label>
+            <label class="opt"><input type="radio" name="q2" value="comm" onchange="updateProgress()"> Распределить задачи, договориться с людьми, выступить перед жюри</label>
+            <label class="opt"><input type="radio" name="q2" value="art" onchange="updateProgress()"> Придумать необычную идею, оформить дизайн и визуал</label>
+            <label class="opt"><input type="radio" name="q2" value="bio" onchange="updateProgress()"> Провести эксперимент, изучить природу или здоровье человека</label>
+        </div>
+
+        <div class="q-card">
+            <h3>3. Как ты относишься к современным нейросетям (YandexGPT, GigaChat, ChatGPT)?</h3>
+            <label class="opt"><input type="radio" name="q3" value="tech" onchange="updateProgress()"> Интересно, как они устроены внутри и как их настроить под задачи</label>
+            <label class="opt"><input type="radio" name="q3" value="comm" onchange="updateProgress()"> Использую как помощника для подготовки текстов и общения</label>
+            <label class="opt"><input type="radio" name="q3" value="art" onchange="updateProgress()"> Пробую генерировать иллюстрации, музыку и креативные идеи</label>
+            <label class="opt"><input type="radio" name="q3" value="bio" onchange="updateProgress()"> Считаю, что они полезны в науке и медицине, но не заменят живой опыт</label>
+        </div>
+
+        <div class="q-card">
+            <h3>4. Что для тебя важнее всего в будущей профессии?</h3>
+            <label class="opt"><input type="radio" name="q4" value="tech" onchange="updateProgress()"> Логика, сложные технические задачи и работа с цифровыми системами</label>
+            <label class="opt"><input type="radio" name="q4" value="comm" onchange="updateProgress()"> Живое общение, управление проектами и влияние на людей</label>
+            <label class="opt"><input type="radio" name="q4" value="art" onchange="updateProgress()"> Свобода творчества, создание уникальных продуктов и смыслов</label>
+            <label class="opt"><input type="radio" name="q4" value="bio" onchange="updateProgress()"> Реальная помощь людям, забота об экологии или здоровье</label>
+        </div>
+
+        <div class="q-card">
+            <h3>5. Какой формат работы тебе ближе?</h3>
+            <label class="opt"><input type="radio" name="q5" value="tech" onchange="updateProgress()"> Работа за компьютером, анализ данных и программирование</label>
+            <label class="opt"><input type="radio" name="q5" value="comm" onchange="updateProgress()"> Переговоры, организация событий, работа в команде</label>
+            <label class="opt"><input type="radio" name="q5" value="art" onchange="updateProgress()"> Работа в креативной студии, дизайн и медиапространство</label>
+            <label class="opt"><input type="radio" name="q5" value="bio" onchange="updateProgress()"> Лаборатория, клиника, полевые исследования или производство</label>
+        </div>
+
+        <button type="button" class="btn-glow" onclick="runTest()">Показать подходящие профессии будущего</button>
+
+        <div id="testResult" class="result-card"></div>
+    </div>
+</div>
+
+<footer>
+    Исследовательский проект • «Как искусственный интеллект меняет рынок труда для молодых специалистов?» • 9 класс
+</footer>
+
+<script>
+    function openTab(tabName) {
+        document.getElementById('analyzer').classList.remove('active');
+        document.getElementById('test').classList.remove('active');
+        document.getElementById('btn-tab-analyzer').classList.remove('active');
+        document.getElementById('btn-tab-test').classList.remove('active');
+
+        document.getElementById(tabName).classList.add('active');
+        document.getElementById('btn-tab-' + tabName).classList.add('active');
+    }
+
+    function quickSelect(profName) {
+        document.getElementById('profInput').value = profName;
+        document.getElementById('profSelect').value = profName;
+        runAnalysis();
+    }
+
+    var professionsData = {
+        "программист": {
+            title: "Программист / Разработчик",
+            score: 78,
+            color: "#10b981",
+            status: "Высокая устойчивость (требуется работа с ИИ)",
+            aiTasks: "Написание типового кода, поиск простых синтаксических ошибок, вёрстка шаблонных страниц.",
+            humanTasks: "Проектирование архитектуры систем, постановка задач нейросетям, проверка безопасности и отладка сложной логики.",
+            verdict: "ИИ не заменит разработчиков, но резко сократит спрос на новичков, умеющих писать только простой код по шаблону. Чтобы быть востребованным, уже в 9–11 классе важно учить алгоритмы, Python и осваивать ИИ-ассистентов."
+        },
+        "дизайнер": {
+            title: "Графический или веб-дизайнер",
+            score: 68,
+            color: "#f59e0b",
+            status: "Средне-высокая устойчивость (сильная трансформация)",
+            aiTasks: "Генерация базовых иллюстраций, фонов, иконок и шаблонных рекламных баннеров.",
+            humanTasks: "Разработка визуальной концепции бренда, понимание психологии пользователя (UX/UI), работа со смыслами и арт-дирекшн.",
+            verdict: "Компании перестают платить за простые картинки, которые нейросеть делает за 10 секунд. Востребованы дизайнеры-стратеги, использующие ИИ для ускорения работы."
+        },
+        "копирайтер": {
+            title: "Копирайтер / Контент-менеджер",
+            score: 42,
+            color: "#ef4444",
+            status: "Высокий риск автоматизации рутинных задач",
+            aiTasks: "Написание стандартных информационных статей, рерайт новостей, составление шаблонных постов для соцсетей.",
+            humanTasks: "Создание уникального авторского стиля, фактчекинг, интервью с экспертами, разработка контент-стратегии бренда.",
+            verdict: "Профессия в старом виде сокращается. Чтобы остаться востребованным, нужно развиваться в сторону редактора бренд-медиа, сценариста или промпт-инженера."
+        },
+        "переводчик": {
+            title: "Переводчик",
+            score: 45,
+            color: "#ef4444",
+            status: "Высокий риск автоматизации базового перевода",
+            aiTasks: "Перевод технической документации, новостей, деловой переписки и стандартных туристических справок.",
+            humanTasks: "Синхронный перевод на важных переговорах, художественный перевод, культурная адаптация сложных текстов.",
+            verdict: "Знание иностранного языка перестаёт быть отдельной профессией и становится обязательным дополнением к другой специальности (IT, международный бизнес, туризм)."
+        },
+        "юрист": {
+            title: "Юрист",
+            score: 72,
+            color: "#10b981",
+            status: "Высокая устойчивость (уходит бумажная рутина)",
+            aiTasks: "Составление типовых договоров, поиск судебной практики и нужных статей закона в базах данных.",
+            humanTasks: "Защита клиентов в суде, ведение сложных переговоров, разрешение нестандартных правовых споров и этическая оценка.",
+            verdict: "Нейросети заменяют помощников юриста, занимающихся шаблонами, но усиливают спрос на специалистов по цифровому праву и интеллектуальной собственности."
+        },
+        "бухгалтер": {
+            title: "Бухгалтер / Финансовый аналитик",
+            score: 55,
+            color: "#f59e0b",
+            status: "Средняя устойчивость (активная автоматизация учёта)",
+            aiTasks: "Первичный учёт документов, расчёт зарплат, формирование стандартных отчётов и таблиц.",
+            humanTasks: "Финансовое планирование, оценка инвестиционных рисков, налоговая оптимизация и принятие управленческих решений.",
+            verdict: "Рутинная бухгалтерия переходит в алгоритмы. Перспективное направление для молодёжи — финансовая аналитика и управление рисками."
+        },
+        "маркетолог": {
+            title: "Маркетолог",
+            score: 74,
+            color: "#10b981",
+            status: "Высокая устойчивость",
+            aiTasks: "Настройка базовой рекламы, сегментация аудитории по таблицам, генерация вариантов рекламных слоганов.",
+            humanTasks: "Понимание эмоций и потребностей людей, создание креативных кампаний, построение репутации бренда.",
+            verdict: "Маркетолог, владеющий ИИ-аналитикой, становится в разы эффективнее. Главный навык — сочетание психологии потребителя и анализа данных."
+        },
+        "врач": {
+            title: "Врач / Медицинский специалист",
+            score: 92,
+            color: "#10b981",
+            status: "Максимальная устойчивость и защита от замены",
+            aiTasks: "Анализ рентгеновских снимков и МРТ, поиск закономерностей в анализах, заполнение электронных карт.",
+            humanTasks: "Постановка окончательного диагноза, проведение операций, живое общение с пациентом, эмпатия и ответственность за жизнь.",
+            verdict: "ИИ становится «вторым мнением» и мощным помощником врача, но не заменит человека в медицине из-за высокой цены ошибки и необходимости живого участия."
+        },
+        "учитель": {
+            title: "Учитель / Педагог",
+            score: 88,
+            color: "#10b981",
+            status: "Высокая устойчивость",
+            aiTasks: "Проверка тестовых заданий, составление шаблонных планов уроков и подборка тренировочных упражнений.",
+            humanTasks: "Мотивация учеников, воспитание, наставничество, живое объяснение сложных тем и разрешение конфликтов.",
+            verdict: "Нейросети берут на себя роль персонального тренажёра, но роль учителя-наставника становится только важнее."
+        },
+        "инженер": {
+            title: "Инженер / Специалист по робототехнике",
+            score: 90,
+            color: "#10b981",
+            status: "Максимальная устойчивость",
+            aiTasks: "Компьютерное моделирование деталей, расчёт нагрузок по заданным формулам.",
+            humanTasks: "Создание новых физических устройств, настройка реального оборудования на производстве, изобретательство.",
+            verdict: "Промышленность и реальный сектор экономики остро нуждаются в инженерах, способных объединять механику, электронику и алгоритмы ИИ."
+        },
+        "туризм": {
+            title: "Менеджер по туризму / Организатор мероприятий",
+            score: 82,
+            color: "#10b981",
+            status: "Высокая устойчивость",
+            aiTasks: "Подбор стандартных билетов и отелей, перевод базовой справочной информации.",
+            humanTasks: "Разработка уникальных авторских маршрутов, живое проведение экскурсий, решение форс-мажорных ситуаций.",
+            verdict: "Стандартное бронирование ушло в онлайн-сервисы, но люди всё больше ценят живые эмоции, развитие локального туризма и авторские мероприятия."
+        }
+    };
+
+    function runAnalysis() {
+        var inputVal = document.getElementById('profInput').value.trim();
+        var resultBox = document.getElementById('analyzerResult');
+
+        if (!inputVal) {
+            alert("Пожалуйста, выберите профессию из списка или введите её название!");
+            return;
+        }
+
+        var lower = inputVal.toLowerCase();
+        var matchedKey = null;
+        var keys = Object.keys(professionsData);
+
+        for (var i = 0; i < keys.length; i++) {
+            if (lower.indexOf(keys[i]) !== -1) {
+                matchedKey = keys[i];
+                break;
+            }
+        }
+
+        var item;
+        if (matchedKey) {
+            item = professionsData[matchedKey];
+        } else {
+            item = {
+                title: inputVal,
+                score: 70,
+                color: "#f59e0b",
+                status: "Трансформирующаяся профессия (требует освоения ИИ)",
+                aiTasks: "Сбор и сортировка информации, заполнение отчётов, ответы на типовые запросы по инструкции.",
+                humanTasks: "Принятие нестандартных решений, живая коммуникация с людьми, контроль качества и ответственность за результат.",
+                verdict: "Профессия «" + inputVal + "» не исчезнет, но изменится: рутинную работу возьмут на себя нейросети. Чтобы быть конкурентоспособным молодым специалистом, развивайте гибкие навыки (Soft skills) и учитесь применять ИИ в своей сфере."
+            };
+        }
+
+        resultBox.innerHTML =
+            '<h3 style="font-size:1.35rem; color:#ffffff;">' + item.title + '</h3>' +
+            '<div class="meter-wrap">' +
+                '<div class="meter-top">' +
+                    '<span style="color:#cbd5e1;">Индекс устойчивости к замене ИИ:</span>' +
+                    '<span style="color:' + item.color + '; font-size:1.1rem;">' + item.score + '% — ' + item.status + '</span>' +
+                '</div>' +
+                '<div class="meter-bar">' +
+                    '<div id="scoreFill" class="meter-fill" style="background:' + item.color + ';"></div>' +
+                '</div>' +
+            '</div>' +
+            '<div class="compare-grid">' +
+                '<div class="task-box">' +
+                    '<h4 style="color:#f87171;">🤖 Что заберёт искусственный интеллект:</h4>' +
+                    '<p>' + item.aiTasks + '</p>' +
+                '</div>' +
+                '<div class="task-box">' +
+                    '<h4 style="color:#34d399;">🧠 Что останется за человеком:</h4>' +
+                    '<p>' + item.humanTasks + '</p>' +
+                '</div>' +
+            '</div>' +
+            '<div class="conclusion-box">' +
+                '<h4>📌 Вывод и совет для старшеклассника:</h4>' +
+                '<p style="font-size:0.95rem; color:#e2e8f0;">' + item.verdict + '</p>' +
+            '</div>';
+
+        resultBox.style.display = 'block';
+        setTimeout(function() {
+            var fill = document.getElementById('scoreFill');
+            if (fill) fill.style.width = item.score + '%';
+        }, 50);
+    }
+
+    function updateProgress() {
+        var answered = 0;
+        for (var q = 1; q <= 5; q++) {
+            var radios = document.getElementsByName('q' + q);
+            for (var i = 0; i < radios.length; i++) {
+                if (radios[i].checked) {
+                    answered++;
+                    break;
+                }
+            }
+        }
+        document.getElementById('progressText').textContent = answered + ' из 5 ответов';
+        document.getElementById('testProgressBar').style.width = (answered * 20) + '%';
+    }
+
+    var testProfiles = {
+        tech: {
+            profile: "Технологический и аналитический профиль",
+            desc: "У тебя развито логическое мышление и интерес к цифровым системам. В эпоху ИИ ты сможешь не просто пользоваться нейросетями, а создавать, обучать и защищать их.",
+            jobs: [
+                { name: "Инженер машинного обучения / Разработчик ИИ-систем", why: "Обучает нейросети и внедряет алгоритмы в бизнес, медицину и промышленность.", skills: ["Python", "Математика и статистика", "Анализ данных"] },
+                { name: "Специалист по кибербезопасности", why: "Защищает данные и цифровые инфраструктуры от новых угроз и ИИ-атак.", skills: ["Информатика", "Сетевые технологии", "Критическое мышление"] },
+                { name: "Аналитик больших данных (Data Analyst)", why: "Нейросети собирают цифры, но именно человек формулирует гипотезы и принимает решения.", skills: ["Excel / SQL", "Логика", "Визуализация данных"] }
+            ]
+        },
+        comm: {
+            profile: "Социально-управленческий профиль",
+            desc: "Твоя сильная сторона — работа с людьми, лидерство и организация процессов. Эмпатию, переговоры и управление командами невозможно заменить алгоритмами.",
+            jobs: [
+                { name: "Продакт-менеджер (управляющий цифровыми продуктами)", why: "Объединяет программистов, дизайнеров и клиентов, определяя, какой продукт нужен людям.", skills: ["Лидерство", "Коммуникация", "Понимание технологий"] },
+                { name: "Специалист по развитию территорий и событийному туризму", why: "Создание уникальных туристических маршрутов и живых мероприятий невозможно без человеческого тепла и организаторского таланта.", skills: ["Управление проектами", "История и краеведение", "Работа в команде"] },
+                { name: "Специалист по цифровой этике и праву в сфере ИИ", why: "Новое направление на стыке юриспруденции и IT: регулирование авторских прав и безопасности нейросетей.", skills: ["Обществознание", "Право", "Аргументация"] }
+            ]
+        },
+        art: {
+            profile: "Креативный и проектный профиль",
+            desc: "Ты умеешь придумывать нестандартные идеи и работать с визуалом. Нейросети станут для тебя мощным усилителем, который ускорит воплощение твоих замыслов.",
+            jobs: [
+                { name: "UX/UI-дизайнер (проектировщик интерфейсов)", why: "Создаёт удобные и понятные приложения и сайты, опираясь на психологию поведения человека.", skills: ["Дизайн-мышление", "Эмпатия", "Работа с графикой"] },
+                { name: "Креативный продюсер / Арт-директор", why: "ИИ может сгенерировать тысячи вариантов, но выбрать лучший и создать историю может только человек со вкусом.", skills: ["Креативность", "Насмотренность", "Промпт-инжиниринг"] },
+                { name: "Дизайнер виртуальных сред и образовательных симуляторов", why: "Разработка интерактивных тренажёров и 3D-пространств для школ, музеев и туризма.", skills: ["3D-моделирование", "Сторителлинг", "Проектирование"] }
+            ]
+        },
+        bio: {
+            profile: "Естественно-научный и биотехнологический профиль",
+            desc: "Тебе интересны живые системы, медицина и экология. На стыке биологии и искусственного интеллекта сегодня совершаются главные научные открытия.",
+            jobs: [
+                { name: "Биоинформатик / Разработчик медицинских ИИ-систем", why: "Использует алгоритмы для создания новых лекарств и расшифровки генома человека.", skills: ["Биология", "Химия", "Анализ данных"] },
+                { name: "Врач персонализированной медицины", why: "Использует ИИ-диагностику для подбора индивидуального лечения с учётом особенностей пациента.", skills: ["Медицина", "Эмпатия", "Критическое мышление"] },
+                { name: "Инженер-эколог и специалист по «умным» городам", why: "Внедряет датчики и нейросети для контроля чистоты воздуха, воды и переработки отходов.", skills: ["Экология", "География", "Проектное мышление"] }
+            ]
+        }
+    };
+
+    function runTest() {
+        var counts = { tech: 0, comm: 0, art: 0, bio: 0 };
+        var answered = 0;
+
+        for (var q = 1; q <= 5; q++) {
+            var radios = document.getElementsByName('q' + q);
+            for (var i = 0; i < radios.length; i++) {
+                if (radios[i].checked) {
+                    counts[radios[i].value]++;
+                    answered++;
+                    break;
+                }
+            }
+        }
+
+        if (answered < 5) {
+            alert("Пожалуйста, ответь на все 5 вопросов теста! Осталось вопросов: " + (5 - answered));
+            return;
+        }
+
+        var topType = 'tech';
+        var keys = ['tech', 'comm', 'art', 'bio'];
+        for (var j = 1; j < keys.length; j++) {
+            if (counts[keys[j]] > counts[topType]) {
+                topType = keys[j];
+            }
+        }
+
+        var result = testProfiles[topType];
+        var resBox = document.getElementById('testResult');
+
+        var jobsHTML = '';
+        for (var k = 0; k < result.jobs.length; k++) {
+            var job = result.jobs[k];
+            var tags = '';
+            for (var t = 0; t < job.skills.length; t++) {
+                tags += '<span class="skill-tag">' + job.skills[t] + '</span>';
+            }
+            jobsHTML +=
+                '<div class="job-item">' +
+                    '<h4>' + (k + 1) + '. ' + job.name + '</h4>' +
+                    '<p style="color:#cbd5e1; font-size:0.94rem;">' + job.why + '</p>' +
+                    '<div class="skill-tags">' + tags + '</div>' +
+                '</div>';
+        }
+
+        resBox.innerHTML =
+            '<div class="badge-top" style="margin-bottom:10px;">ТВОЙ РЕЗУЛЬТАТ ТЕСТА</div>' +
+            '<h3 style="font-size:1.35rem; color:#ffffff; margin-bottom:8px;">' + result.profile + '</h3>' +
+            '<p style="color:#cbd5e1; margin-bottom:16px;">' + result.desc + '</p>' +
+            '<h4 style="color:#67e8f9; font-size:1.05rem;">Топ-3 востребованные профессии будущего для тебя:</h4>' +
+            jobsHTML;
+
+        resBox.style.display = 'block';
+    }
+</script>
+
+</body>
+</html>
