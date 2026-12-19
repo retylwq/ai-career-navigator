@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Career Navigator — Оценка профессий и профориентация в эпоху ИИ</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --text: #0f172a;
+            --muted: #64748b;
+            --border: #e2e8f0;
+            --green: #16a34a;
+            --yellow: #ca8a04;
+            --red: #dc2626;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+        body { background-color: var(--bg); color: var(--text); line-height: 1.6; }
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 40px 20px;
+            text-align: center;
+        }
+        header h1 { font-size: 2rem; margin-bottom: 10px; }
+        header p { max-width: 700px; margin: 0 auto; opacity: 0.9; font-size: 1.05rem; }
+        .container { max-width: 900px; margin: 30px auto; padding: 0 20px; }
+        .tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .tab-btn {
+            flex: 1;
+            min-width: 220px;
+            padding: 15px 20px;
+            border: 2px solid var(--border);
+            background: var(--card);
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            color: var(--text);
+        }
+        .tab-btn.active {
+            border-color: var(--primary);
+            background: #eff6ff;
+            color: var(--primary);
+        }
+        .section { display: none; background: var(--card); padding: 30px; border-radius: 16px; box-shadow: 0 4px 20px rgba(0,0,0,0.05); }
+        .section.active { display: block; }
+        h2 { margin-bottom: 15px; font-size: 1.5rem; color: #1e293b; }
+        p.desc { color: var(--muted); margin-bottom: 20px; }
+        .input-group { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 20px; }
+        select, input[type="text"] {
+            flex: 1;
+            min-width: 240px;
+            padding: 12px 16px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            font-size: 1rem;
+        }
+        button.action-btn {
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button.action-btn:hover { background: var(--primary-dark); }
+        .result-box {
+            margin-top: 25px;
+            padding: 25px;
+            border-radius: 12px;
+            border: 1px solid var(--border);
+            background: #f8fafc;
+            display: none;
+        }
+        .score-badge {
+            display: inline-block;
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            margin-bottom: 12px;
+        }
+        .score-high { background: #dcfce7; color: var(--green); }
+        .score-mid { background: #fef9c3; color: var(--yellow); }
+        .score-low { background: #fee2e2; color: var(--red); }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin: 15px 0; }
+        @media (max-width: 650px) { .grid-2 { grid-template-columns: 1fr; } }
+        .info-card { background: white; padding: 15px; border-radius: 10px; border: 1px solid var(--border); }
+        .info-card h4 { margin-bottom: 8px; font-size: 1rem; }
+        .question-block { margin-bottom: 22px; padding-bottom: 18px; border-bottom: 1px solid var(--border); }
+        .question-block h3 { font-size: 1.1rem; margin-bottom: 12px; }
+        .option-label {
+            display: block;
+            padding: 10px 14px;
+            margin-bottom: 8px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+        .option-label:hover { background: #f1f5f9; }
+        .option-label input { margin-right: 10px; }
+        .rec-card {
+            background: white;
+            border-left: 4px solid var(--primary);
+            padding: 18px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+        }
+        .rec-card h4 { color: var(--primary); font-size: 1.15rem; margin-bottom: 6px; }
+        .tags { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .tag { background: #e0e7ff; color: #1e40af; padding: 4px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 500; }
+        footer { text-align: center; padding: 30px 20px; color: var(--muted); font-size: 0.9rem; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>AI Career Navigator</h1>
+    <p>Интерактивная платформа для оценки востребованности профессий и профориентации старшеклассников в эпоху искусственного интеллекта</p>
+</header>
+
+<div class="container">
+    <div class="tabs">
+        <button class="tab-btn active" onclick="switchTab('analyzer', this)">1. Анализ профессии и риска ИИ</button>
+        <button class="tab-btn" onclick="switchTab('test', this)">2. Профориентационный тест</button>
+    </div>
+
+    <!-- СЕКЦИЯ 1: АНАЛИЗ ПРОФЕССИИ -->
+    <div id="analyzer" class="section active">
+        <h2>Оценка востребованности профессии в эпоху нейросетей</h2>
+        <p class="desc">Выберите профессию из списка или введите свою, чтобы узнать, как искусственный интеллект изменит её в ближайшие 5–10 лет.</p>
+        
+        <div class="input-group">
+            <select id="profSelect" onchange="document.getElementById('profInput').value = this.value">
+                <option value="">-- Выберите профессию из списка --</option>
+                <option value="Программист / Разработчик">Программист / Разработчик</option>
+                <option value="Графический или веб-дизайнер">Графический или веб-дизайнер</option>
+                <option value="Копирайтер / Контент-менеджер">Копирайтер / Контент-менеджер</option>
+                <option value="Переводчик">Переводчик</option>
+                <option value="Юрист">Юрист</option>
+                <option value="Бухгалтер / Финансовый аналитик">Бухгалтер / Финансовый аналитик</option>
+                <option value="Маркетолог">Маркетолог</option>
+                <option value="Врач / Медицинский специалист">Врач / Медицинский специалист</option>
+                <option value="Учитель / Педагог">Учитель / Педагог</option>
+                <option value="Инженер / Специалист по робототехнике">Инженер / Специалист по робототехнике</option>
+                <option value="Менеджер по туризму / Организатор мероприятий">Менеджер по туризму / Организатор мероприятий</option>
+            </select>
+            <input type="text" id="profInput" placeholder="Или введите название профессии...">
+            <button class="action-btn" onclick="analyzeProfession()">Анализировать</button>
+        </div>
+
+        <div id="analyzerResult" class="result-box"></div>
+    </div>
+
+    <!-- СЕКЦИЯ 2: ПРОФОРИЕНТАЦИОННЫЙ ТЕСТ -->
+    <div id="test" class="section">
+        <h2>Профориентационный тест: кем стать в эпоху ИИ?</h2>
+        <p class="desc">Ответьте на 5 вопросов, чтобы определить ваш профиль и получить подборку профессий будущего, устойчивых к автоматизации.</p>
+
+        <form id="careerTestForm">
+            <div class="question-block">
+                <h3>1. Какие школьные предметы даются вам легче и интереснее всего?</h3>
+                <label class="option-label"><input type="radio" name="q1" value="tech" required> Информатика, математика, физика</label>
+                <label class="option-label"><input type="radio" name="q1" value="comm"> Обществознание, история, литература, иностранные языки</label>
+                <label class="option-label"><input type="radio" name="q1" value="art"> МХК, ИЗО, музыка, технология, создание проектов</label>
+                <label class="option-label"><input type="radio" name="q1" value="bio"> Биология, химия, география, экология</label>
+            </div>
+
+            <div class="question-block">
+                <h3>2. Какая задача в командном школьном проекте вам нравится больше всего?</h3>
+                <label class="option-label"><input type="radio" name="q2" value="tech" required> Настроить презентацию, разобраться в программах, посчитать данные</label>
+                <label class="option-label"><input type="radio" name="q2" value="comm"> Распределить роли, договориться с людьми, выступить перед жюри</label>
+                <label class="option-label"><input type="radio" name="q2" value="art"> Придумать необычную идею, оформить дизайн и визуал</label>
+                <label class="option-label"><input type="radio" name="q2" value="bio"> Провести эксперимент, изучить природу или здоровье человека</label>
+            </div>
+
+            <div class="question-block">
+                <h3>3. Как вы относитесь к использованию нейросетей (YandexGPT, GigaChat, ChatGPT и др.)?</h3>
+                <label class="option-label"><input type="radio" name="q3" value="tech" required> Интересно, как они устроены внутри и как их можно настроить под задачи</label>
+                <label class="option-label"><input type="radio" name="q3" value="comm"> Использую как помощника для подготовки текстов и общения</label>
+                <label class="option-label"><input type="radio" name="q3" value="art"> Пробую генерировать картинки, музыку и креативные идеи</label>
+                <label class="option-label"><input type="radio" name="q3" value="bio"> Считаю, что они полезны в науке и медицине, но не заменят живой опыт</label>
